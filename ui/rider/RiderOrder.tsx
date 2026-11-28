@@ -2,6 +2,9 @@ import { Button } from '../common/Button';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { StatusBadge, type StatusTone } from '../common/StatusBadge';
 import { TextField, type TextFieldProps } from '../common/TextField';
+import { DeliveryMap, type DeliveryMapProps } from './DeliveryMap';
+import { DeliverySteps, type DeliveryStepProps } from './DeliverySteps';
+import { TrackingSharePanel, type TrackingSharePanelProps } from '../tracking/TrackingSharePanel';
 import s from './rider.module.css';
 
 export type RiderOrderViewProps = {
@@ -11,13 +14,20 @@ export type RiderOrderViewProps = {
   phoneLabel: string;
   call?: { label: string; href: string };
   addressLabel: string;
+  /** Opens Google Maps outside this site for turn-by-turn voice guidance and rerouting. */
   maps?: { label: string; href: string };
+  stepsLabel: string;
+  steps: DeliveryStepProps[];
+  /** Embedded map with the customer's pin, the rider and the route. Absent without a pin. */
+  map?: DeliveryMapProps;
   customerNote?: string;
   customerNoteLabel: string;
   itemsTitle: string;
   lines: { id: string; text: string; optionsText?: string; note?: string }[];
   payment: { title: string; totalLabel: string; statusLabel: string; isCashDue: boolean; dueLabel?: string; collectedLabel?: string };
   placedLabel: string;
+  /** Customer tracking link: make it, then WhatsApp / SMS / copy. Only for active delivery orders. */
+  trackingShare?: TrackingSharePanelProps;
   /** The one next step. Absent once the order is closed, or while the cash panel is open. */
   action?: { label: string; isBusy: boolean; onClick: () => void };
   cashPanel?: {
@@ -67,6 +77,8 @@ export function RiderOrder(p: RiderOrderProps) {
           </div>
           <span className={`${s.live} ${p.live.isLive ? s.liveOn : ''}`}>{p.live.isLive ? '● ' : '○ '}{p.live.label}</span>
 
+          <DeliverySteps steps={o.steps} label={o.stepsLabel} />
+
           <section className={s.card}>
             <span className={s.big}>{o.customerName}</span>
             <span>{o.phoneLabel}</span>
@@ -82,6 +94,8 @@ export function RiderOrder(p: RiderOrderProps) {
               </div>
             ) : null}
           </section>
+
+          {o.map ? <DeliveryMap {...o.map} /> : null}
 
           <section className={s.card}>
             <h2 className={s.cardTitle}>{o.itemsTitle}</h2>
@@ -106,6 +120,8 @@ export function RiderOrder(p: RiderOrderProps) {
             {o.payment.collectedLabel ? <div className={s.doneBox}>✓ {o.payment.collectedLabel}</div> : null}
             <span className={s.muted}>{o.placedLabel}</span>
           </section>
+
+          {o.trackingShare ? <TrackingSharePanel {...o.trackingShare} /> : null}
 
           {o.cashPanel ? (
             <section className={s.actionBar} aria-label={o.cashPanel.title}>

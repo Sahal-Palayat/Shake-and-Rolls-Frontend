@@ -17,6 +17,7 @@ export type TextFieldProps = {
   maxLength?: number;
 };
 
+/** Visible label above a 48px field. On focus the label lifts, turns orange-ink and a ring springs in around the field (all CSS). */
 export function TextField(p: TextFieldProps) {
   const common = {
     id: p.id,
@@ -32,11 +33,13 @@ export function TextField(p: TextFieldProps) {
   return (
     <div className={s.fieldWrap}>
       <label htmlFor={p.id} className={s.label}>{p.label}</label>
-      {p.isMultiline ? (
-        <textarea {...common} onChange={(e) => p.onChange(e.target.value)} />
-      ) : (
-        <input {...common} type={p.type ?? 'text'} inputMode={p.inputMode} autoComplete={p.autoComplete} onChange={(e) => p.onChange(e.target.value)} />
-      )}
+      <div className={s.control}>
+        {p.isMultiline ? (
+          <textarea {...common} onChange={(e) => p.onChange(e.target.value)} />
+        ) : (
+          <input {...common} type={p.type ?? 'text'} inputMode={p.inputMode} autoComplete={p.autoComplete} onChange={(e) => p.onChange(e.target.value)} />
+        )}
+      </div>
       {p.errorMessage ? <span id={`${p.id}-err`} className={s.error} role="alert">⚠ {p.errorMessage}</span> : p.hint ? <span id={`${p.id}-hint`} className={s.hint}>{p.hint}</span> : null}
     </div>
   );

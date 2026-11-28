@@ -1,4 +1,5 @@
 import { Button } from '../common/Button';
+import { Skeleton } from '../common/Skeleton';
 import { ConfirmDialog, type ConfirmDialogProps } from '../common/ConfirmDialog';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { SelectField } from '../common/SelectField';
@@ -49,7 +50,7 @@ export function MenuAdminView(p: MenuAdminViewProps) {
         </div>
       </div>
       {p.notice ? <Notice {...p.notice} /> : null}
-      {p.isLoading ? <p>Loading…</p> : (
+      {p.isLoading ? <div role="status" aria-label="Loading"><Skeleton height="14rem" /></div> : (
         <div className={s.layout}>
           <section className={s.panel} aria-label="Categories">
             <h2 className={s.h2}>Categories</h2>

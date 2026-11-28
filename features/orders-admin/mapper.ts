@@ -12,7 +12,9 @@ export function statusTone(status: string): StatusTone {
       return 'preparing';
     case OrderStatus.Ready:
     case OrderStatus.Assigned:
+    case OrderStatus.RiderAccepted:
     case OrderStatus.PickedUp:
+    case OrderStatus.OutForDelivery:
       return 'ready';
     default:
       return 'closed';
@@ -24,7 +26,9 @@ export const ADVANCE: Partial<Record<string, { to: OrderStatus; label: string }>
   [OrderStatus.Accepted]: { to: OrderStatus.Preparing, label: 'Start preparing' },
   [OrderStatus.Preparing]: { to: OrderStatus.Ready, label: 'Mark ready' },
   [OrderStatus.Assigned]: { to: OrderStatus.PickedUp, label: 'Mark picked up' },
+  [OrderStatus.RiderAccepted]: { to: OrderStatus.PickedUp, label: 'Mark picked up' },
   [OrderStatus.PickedUp]: { to: OrderStatus.Delivered, label: 'Mark delivered' },
+  [OrderStatus.OutForDelivery]: { to: OrderStatus.Delivered, label: 'Mark delivered' },
 };
 
 /** The next button for an order. Pickup orders have no rider: the kitchen hands them over (ready -> delivered). */
@@ -43,4 +47,5 @@ export function cancelPath(status: string): 'normal' | 'override' | null {
   return status === OrderStatus.Placed || status === OrderStatus.Accepted ? 'normal' : 'override';
 }
 
-export const needsRider = (to: string) => to === OrderStatus.Assigned || to === OrderStatus.PickedUp || to === OrderStatus.Delivered;
+const RIDER_STATUSES = new Set<string>([OrderStatus.Assigned, OrderStatus.RiderAccepted, OrderStatus.PickedUp, OrderStatus.OutForDelivery, OrderStatus.Delivered]);
+export const needsRider = (to: string) => RIDER_STATUSES.has(to);

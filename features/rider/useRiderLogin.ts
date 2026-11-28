@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { RiderLoginProps } from '@/ui/rider/RiderLogin';
 import { Role } from '@/types/enums';
 import { api, errorText, unwrap } from '@/features/api/client';
+import { BRAND } from '@/features/site/brand';
 import { loadSession, saveSession } from '@/features/auth/session';
 import { safeRiderNext } from './rider';
 
@@ -46,6 +47,7 @@ export function useRiderLogin(): RiderLoginProps {
   };
 
   return {
+    logo: { ...BRAND.logoSticker },
     title: 'Rider sign in',
     description: 'Use the username and PIN the shop gave you.',
     usernameField: {

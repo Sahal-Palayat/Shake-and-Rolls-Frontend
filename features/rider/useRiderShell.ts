@@ -4,7 +4,9 @@ import type { RiderShellProps } from '@/ui/rider/RiderShell';
 import type { NoticeProps } from '@/ui/common/Notice';
 import { Role } from '@/types/enums';
 import { api, errorText, unwrap } from '@/features/api/client';
+import { BRAND } from '@/features/site/brand';
 import { clearSession, loadSession, SESSION_CHANGED_EVENT, type Session } from '@/features/auth/session';
+import { useRiderTracker } from './useRiderTracker';
 
 /**
  * Guard + header for the rider app. The API enforces roles; this only sends a signed-out or wrong-role
@@ -31,6 +33,7 @@ export function useRiderShell(): Omit<RiderShellProps, 'children'> {
   }, [router, pathname]);
 
   const token = state.session?.token;
+  const tracking = useRiderTracker(token);
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
@@ -61,6 +64,7 @@ export function useRiderShell(): Omit<RiderShellProps, 'children'> {
     isAllowed: state.isReady && !!state.session,
     loadingLabel: 'Loading',
     brand: 'Shakes & Rolls',
+    logo: { ...BRAND.logoLight },
     roleLabel: 'Rider',
     riderName: user?.name ?? user?.username ?? 'Rider',
     logoutLabel: 'Sign out',
@@ -80,5 +84,6 @@ export function useRiderShell(): Omit<RiderShellProps, 'children'> {
             onToggle: () => void toggle(),
           },
     notice,
+    tracking,
   };
 }

@@ -6,9 +6,15 @@ import { OrderStatus, PaymentStatus } from '@/types/enums';
 import { ApiError, api, errorText, unwrap } from '@/features/api/client';
 import { addressText, isPickup } from '@/features/common/address';
 import { formatDateTime, formatPaise, humanize } from '@/features/common/format';
+
 import { statusTone } from '@/features/orders-admin/mapper';
-import { cashProblem, mapsHref, parseRupees, riderAction, telHref, type Order } from './rider';
+import { useTrackingShare } from '@/features/tracking/useTrackingShare';
+import { cashProblem, doneText, mapsHref, parseRupees, riderAction, riderSteps, telHref, type Order } from './rider';
+import { useDeliveryMap } from './useDeliveryMap';
+import { RIDER_ORDERS_CHANGED } from './useRiderTracker';
 import { useLiveRefresh } from './useLiveRefresh';
+
+const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 export function useRiderOrder(id: string): RiderOrderProps {
   const router = useRouter();
@@ -55,10 +61,11 @@ export function useRiderOrder(id: string): RiderOrderProps {
         }),
       );
       setOrder(updated);
+      window.dispatchEvent(new Event(RIDER_ORDERS_CHANGED)); // start/stop sharing the location right away
       setCashOpen(false);
       setCash('');
       setCashError(undefined);
-      setNotice({ kind: 'success', text: to === OrderStatus.Delivered ? `${updated.orderNumber} delivered. Well done!` : `${updated.orderNumber} picked up. Safe ride!`, onDismiss: dismiss });
+      setNotice({ kind: 'success', text: doneText(updated.orderNumber, to), onDismiss: dismiss });
     } catch (e) {
       setNotice({ kind: 'error', text: errorText(e), onDismiss: dismiss });
       void load(); // 409 = somebody changed it: show the truth
@@ -66,6 +73,17 @@ export function useRiderOrder(id: string): RiderOrderProps {
       setBusy(false);
     }
   };
+
+  // The map only exists for delivery orders that carry the customer's pin. The rider's GPS is read only while the delivery is in progress.
+  const pin = order?.deliveryAddress;
+  const hasPin = !!order && !isPickup(order) && typeof pin?.latitude === 'number' && typeof pin.longitude === 'number';
+  const map = useDeliveryMap({
+    destination: hasPin ? { lat: pin!.latitude!, lng: pin!.longitude! } : undefined,
+    isTracking: !!order && riderAction(order) !== undefined,
+    addressLabel: order ? addressText(order, true) : '',
+  });
+
+  const trackingShare = useTrackingShare({ orderId: id });
 
   const view = (o: Order): NonNullable<RiderOrderProps['order']> => {
     const act = riderAction(o);
@@ -88,7 +106,10 @@ export function useRiderOrder(id: string): RiderOrderProps {
       phoneLabel: o.contactPhone,
       call: tel ? { label: 'Call customer', href: tel } : undefined,
       addressLabel: pickup ? 'Pickup order: no delivery needed' : address || 'No address on this order',
-      maps: maps ? { label: 'Open in Maps', href: maps } : undefined,
+      maps: maps ? { label: 'Navigate', href: maps } : undefined,
+      stepsLabel: 'Delivery progress',
+      steps: riderSteps(o).map((x) => ({ id: x.status, label: x.label, state: x.state, timeLabel: x.at ? formatTime(x.at) : undefined })),
+      map,
       customerNote: o.customerNote,
       customerNoteLabel: 'Customer note',
       itemsTitle: 'Items',
@@ -107,6 +128,7 @@ export function useRiderOrder(id: string): RiderOrderProps {
         collectedLabel: o.cashCollectedPaise !== undefined ? `You collected ${formatPaise(o.cashCollectedPaise)}` : undefined,
       },
       placedLabel: `Placed ${formatDateTime(o.createdAt)}`,
+      trackingShare: !pickup && act ? trackingShare : undefined,
       action: act && !cashOpen ? { label: act.label, isBusy: busy, onClick: () => (act.needsCash ? setCashOpen(true) : void send(o, act.to)) } : undefined,
       cashPanel:
         act && cashOpen

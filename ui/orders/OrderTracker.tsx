@@ -1,7 +1,16 @@
+'use client';
+
+import { motion } from 'motion/react';
 import { Button } from '../common/Button';
+import { Card } from '../common/Card';
+import { EmptyState } from '../common/EmptyState';
+import { Skeleton } from '../common/Skeleton';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { StatusBadge, type StatusTone } from '../common/StatusBadge';
 import { OtpPanel, type OtpPanelProps } from '../auth/OtpPanel';
+import { TrackingMap, type TrackingMapProps } from './TrackingMap';
+import { drawCheck, itemVariants, spring, stagger } from '../theme/motion';
+import { ReviewBox, type ReviewBoxProps } from '../tracking/ReviewBox';
 import s from './orders.module.css';
 
 export type TrackerStepProps = { id: string; label: string; timeLabel?: string; state: 'done' | 'current' | 'todo'; stateLabel: string };
@@ -10,6 +19,8 @@ export type TrackerOrderProps = {
   badge: { label: string; tone: StatusTone };
   headline: string;
   detail: string;
+  /** Live rider map. Absent unless the rider is on this delivery right now. */
+  map?: TrackingMapProps;
   stepsLabel: string;
   steps: TrackerStepProps[];
   detailsTitle: string;
@@ -17,6 +28,8 @@ export type TrackerOrderProps = {
   items: { id: string; name: string; quantityLabel: string; optionsText?: string; note?: string; priceLabel: string }[];
   rows: { label: string; value: string; isStrong?: boolean }[];
   reorderButton: { label: string; onClick: () => void; isLoading: boolean };
+  /** Delivered delivery order: rate it (signed-in customer, no link needed). */
+  review?: ReviewBoxProps;
 };
 
 export type OrderTrackerProps = {
@@ -31,7 +44,16 @@ export type OrderTrackerProps = {
   order?: TrackerOrderProps;
 };
 
-const MARK = { done: '✓', current: '●', todo: '' } as const;
+function Mark({ state }: { state: TrackerStepProps['state'] }) {
+  if (state === 'done') {
+    return (
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+        <motion.path d="M5 12.5l4.5 4.5L19 7.5" {...drawCheck} />
+      </svg>
+    );
+  }
+  return state === 'current' ? <span className={s.markDot} /> : null;
+}
 
 export function OrderTracker(p: OrderTrackerProps) {
   return (
@@ -42,12 +64,12 @@ export function OrderTracker(p: OrderTrackerProps) {
       {p.verify ? <OtpPanel {...p.verify} /> : null}
 
       {p.isLoading ? (
-        <div className={s.skeleton} aria-busy="true" aria-label={p.loadingLabel} />
-      ) : p.message ? (
-        <div className={s.center} role="status">
-          <p className={s.centerText}>{p.message.text}</p>
-          {p.message.actionLabel && p.message.onAction ? <Button label={p.message.actionLabel} variant="primary" onClick={p.message.onAction} /> : null}
+        <div className={s.loadingStack} aria-busy="true" aria-label={p.loadingLabel}>
+          <Skeleton height="7rem" />
+          <Skeleton height="12rem" />
         </div>
+      ) : p.message ? (
+        <EmptyState text={p.message.text} actionLabel={p.message.actionLabel} onAction={p.message.onAction} />
       ) : p.order ? (
         <>
           <div className={s.titleRow}>
@@ -55,23 +77,26 @@ export function OrderTracker(p: OrderTrackerProps) {
             {p.live ? <span className={`${s.live} ${p.live.isLive ? s.liveOn : ''}`}><span className={s.liveDot} aria-hidden="true" />{p.live.label}</span> : null}
           </div>
 
-          <section className={s.status} aria-live="polite">
+          <motion.section className={s.status} aria-live="polite" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={spring.bouncy}>
             <div><StatusBadge label={p.order.badge.label} tone={p.order.badge.tone} /></div>
             <h2 className={s.headline}>{p.order.headline}</h2>
             <p className={s.detail}>{p.order.detail}</p>
-          </section>
+          </motion.section>
 
-          <ol className={s.steps} aria-label={p.order.stepsLabel}>
-            {p.order.steps.map((st) => (
-              <li key={st.id} className={`${s.step} ${st.state === 'done' ? s.stepDone : st.state === 'current' ? s.stepCurrent : s.stepTodo}`} aria-current={st.state === 'current' ? 'step' : undefined}>
-                <span className={s.mark} aria-hidden="true">{MARK[st.state]}</span>
+          {p.order.map ? <TrackingMap {...p.order.map} /> : null}
+
+          <motion.ol className={s.steps} aria-label={p.order.stepsLabel} variants={stagger(0.08, 0.15)} initial="hidden" animate="show">
+            {p.order.steps.map((st, idx) => (
+              <motion.li key={st.id} variants={itemVariants} className={`${s.step} ${st.state === 'done' ? s.stepDone : st.state === 'current' ? s.stepCurrent : s.stepTodo}`} aria-current={st.state === 'current' ? 'step' : undefined}>
+                {st.state === 'done' && idx < p.order!.steps.length - 1 ? <motion.span className={s.railFill} aria-hidden="true" initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...spring.gentle, delay: 0.3 + idx * 0.1 }} /> : null}
+                <span className={s.mark} aria-hidden="true"><Mark state={st.state} /></span>
                 <span className={s.stepLabel}>{st.label}<span className="sr-only"> ({st.stateLabel})</span></span>
                 <span className={s.stepTime}>{st.timeLabel ?? ''}</span>
-              </li>
+              </motion.li>
             ))}
-          </ol>
+          </motion.ol>
 
-          <section className={s.ticket} aria-labelledby="detail-title">
+          <Card as="section" className={s.ticket} ariaLabelledBy="detail-title">
             <h2 id="detail-title" className={s.ticketTitle}>{p.order.detailsTitle}</h2>
             <dl className={s.info}>
               {p.order.info.map((r) => (
@@ -95,7 +120,9 @@ export function OrderTracker(p: OrderTrackerProps) {
                 <div key={r.label} className={`${s.row} ${r.isStrong ? s.rowStrong : ''}`}><dt>{r.label}</dt><dd className={s.rowValue}>{r.value}</dd></div>
               ))}
             </dl>
-          </section>
+          </Card>
+
+          {p.order.review ? <ReviewBox {...p.order.review} /> : null}
 
           <div className={s.actions}>
             <Button label={p.order.reorderButton.label} variant="primary" onClick={p.order.reorderButton.onClick} isLoading={p.order.reorderButton.isLoading} />

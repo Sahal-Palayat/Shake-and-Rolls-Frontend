@@ -1,32 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MenuScreenProps } from '@/ui/menu/MenuScreen';
-import type { MenuItemCardProps } from '@/ui/menu/MenuItemCard';
-import { ItemSheet } from '@/ui/cart/ItemSheet';
-import { CartDrawer } from '@/ui/cart/CartDrawer';
-import { formatPaise } from '@/features/common/format';
-import { quantityOfItem } from '@/features/cart/cart';
-import { useCartLines } from '@/features/cart/cartStore';
-import { useCartDrawer } from '@/features/cart/useCartDrawer';
-import { useHydrated } from '@/features/common/useHydrated';
-import { filterMenu, type MenuItem } from './menu';
-import { useItemSheet } from './useItemSheet';
-import { useMenuData } from './useMenuData';
+import { useStorefront } from '@/features/storefront/StorefrontProvider';
+import { filterMenu } from './menu';
+import { useCardBuilder } from './useCardBuilder';
 
 const secId = (id: string) => `cat-${id}`;
 const tabId = (id: string) => `tab-${id}`;
 
 export function useMenuScreen(): MenuScreenProps {
-  const menu = useMenuData();
-  const hydrated = useHydrated();
-  const lines = useCartLines();
+  const menu = useStorefront();
   const [search, setSearch] = useState('');
   const [vegOnly, setVegOnly] = useState(false);
   const [activeId, setActiveId] = useState<string | undefined>();
   const clickLock = useRef(0); // ignore scroll-spy briefly after a tab click so the tab does not flicker
 
   const sections = useMemo(() => filterMenu(menu.categories, search, vegOnly), [menu.categories, search, vegOnly]);
-  const sheet = useItemSheet(menu.items);
-  const { cartBar, drawer } = useCartDrawer(menu.items);
 
   // Scroll-spy: the section under the sticky bar is the active tab.
   const sectionKey = sections.map((s) => s.id).join(',');
@@ -59,26 +47,7 @@ export function useMenuScreen(): MenuScreenProps {
     document.getElementById(secId(id))?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   };
 
-  const card = (i: MenuItem): MenuItemCardProps => {
-    const inCart = quantityOfItem(lines, i.id);
-    return {
-      id: i.id,
-      name: i.name,
-      description: i.description ?? '',
-      priceLabel: i.optionGroups.length ? `From ${formatPaise(i.pricePaise)}` : formatPaise(i.pricePaise),
-      imageUrl: i.imageUrl,
-      imageFallback: i.name.charAt(0).toUpperCase(),
-      isVeg: i.isVeg,
-      vegLabel: i.isVeg ? 'Veg' : 'Non-veg',
-      isAvailable: i.isAvailable,
-      soldOutLabel: 'Sold out',
-      inCartLabel: hydrated && inCart ? `${inCart} in cart` : undefined,
-      addLabel: i.optionGroups.length ? 'Customise' : 'Add',
-      addAriaLabel: i.optionGroups.length ? `Customise ${i.name}` : `Add ${i.name} to cart`,
-      onOpen: () => sheet.open(i),
-      onAdd: () => sheet.quickAdd(i),
-    };
-  };
+  const card = useCardBuilder();
 
   const filtersActive = search.trim() !== '' || vegOnly;
   const message = menu.error
@@ -98,12 +67,5 @@ export function useMenuScreen(): MenuScreenProps {
     isLoading: menu.isLoading,
     loadingLabel: 'Loading the menu',
     message,
-    cartBar: hydrated ? cartBar : undefined,
-    overlays: (
-      <>
-        {sheet.props ? <ItemSheet {...sheet.props} /> : null}
-        {hydrated && drawer ? <CartDrawer {...drawer} /> : null}
-      </>
-    ),
   };
 }

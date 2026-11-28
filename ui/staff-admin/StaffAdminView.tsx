@@ -1,4 +1,5 @@
 import { Button } from '../common/Button';
+import { Skeleton } from '../common/Skeleton';
 import { Dialog } from '../common/Dialog';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { SelectField } from '../common/SelectField';
@@ -43,7 +44,7 @@ export function StaffAdminView(p: StaffAdminViewProps) {
       </div>
       {p.notice ? <Notice {...p.notice} /> : null}
       <div className={s.tableWrap}>
-        {p.isLoading ? <p className={s.empty}>Loading…</p> : p.rows.length === 0 ? <p className={s.empty}>{p.emptyText}</p> : (
+        {p.isLoading ? <div className={s.empty} role="status" aria-label="Loading"><Skeleton height="10rem" /></div> : p.rows.length === 0 ? <p className={s.empty}>{p.emptyText}</p> : (
           <table className={s.table}>
             <thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Access</th></tr></thead>
             <tbody>

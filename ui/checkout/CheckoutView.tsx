@@ -1,7 +1,11 @@
 import { Button } from '../common/Button';
+import { Card } from '../common/Card';
+import { EmptyState } from '../common/EmptyState';
+import { Skeleton } from '../common/Skeleton';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { TextField, type TextFieldProps } from '../common/TextField';
 import { OtpPanel, type OtpPanelProps } from '../auth/OtpPanel';
+import { DeliveryLocationPicker, type DeliveryLocationPickerProps } from './DeliveryLocationPicker';
 import s from './checkout.module.css';
 
 export type ChoiceProps = { value: string; label: string; description?: string; badge?: string; isDisabled?: boolean };
@@ -24,11 +28,20 @@ export type CheckoutViewProps = {
   details: {
     legend: string;
     nameField: TextFieldProps;
-    addressLegend: string;
-    /** Absent for pickup. */
-    address?: { line1: TextFieldProps; area: TextFieldProps; landmark: TextFieldProps; pincode: TextFieldProps };
     pickupText?: string;
     noteField: TextFieldProps;
+  };
+  /** Delivery only (absent for pickup). The pinned GPS point is the delivery location; the fields only describe it. */
+  address?: {
+    legend: string;
+    picker: DeliveryLocationPickerProps;
+    line1: TextFieldProps;
+    houseName: TextFieldProps;
+    buildingName: TextFieldProps;
+    floor: TextFieldProps;
+    landmark: TextFieldProps;
+    area: TextFieldProps;
+    pincode: TextFieldProps;
   };
   payment: ChoiceGroupProps;
   summary: { title: string; items: CheckoutItemProps[]; rows: CheckoutRowProps[]; isUpdating: boolean; hint?: string };
@@ -57,14 +70,21 @@ function Choices(p: ChoiceGroupProps) {
 }
 
 export function CheckoutView(p: CheckoutViewProps) {
-  if (p.isLoading) return <div className={s.page}><div className={s.center} role="status" aria-busy="true"><div className={s.spinner} /><p className={s.centerText}>Loading your cart</p></div></div>;
+  if (p.isLoading) {
+    return (
+      <div className={s.page}>
+        <div className={s.loadingStack} role="status" aria-busy="true" aria-label="Loading your cart">
+          <Skeleton height="2.5rem" className={s.short} />
+          <Skeleton height="9rem" />
+          <Skeleton height="9rem" />
+        </div>
+      </div>
+    );
+  }
   if (p.emptyState) {
     return (
       <div className={s.page}>
-        <div className={s.center} role="status">
-          <p className={s.centerText}>{p.emptyState.text}</p>
-          <Button label={p.emptyState.actionLabel} variant="primary" onClick={p.emptyState.onAction} />
-        </div>
+        <EmptyState text={p.emptyState.text} actionLabel={p.emptyState.actionLabel} onAction={p.emptyState.onAction} />
       </div>
     );
   }
@@ -78,27 +98,36 @@ export function CheckoutView(p: CheckoutViewProps) {
 
       <Choices {...p.fulfillment} />
 
+      {p.address ? (
+        <fieldset className={s.section}>
+          <legend className={s.legend}>{p.address.legend}</legend>
+          <DeliveryLocationPicker {...p.address.picker} />
+          <TextField {...p.address.line1} />
+          <div className={s.twoCol}>
+            <TextField {...p.address.houseName} />
+            <TextField {...p.address.buildingName} />
+          </div>
+          <div className={s.twoCol}>
+            <TextField {...p.address.floor} />
+            <TextField {...p.address.landmark} />
+          </div>
+          <div className={s.twoCol}>
+            <TextField {...p.address.area} />
+            <TextField {...p.address.pincode} />
+          </div>
+        </fieldset>
+      ) : null}
+
       <fieldset className={s.section}>
         <legend className={s.legend}>{p.details.legend}</legend>
         <TextField {...p.details.nameField} />
-        {p.details.address ? (
-          <>
-            <TextField {...p.details.address.line1} />
-            <div className={s.twoCol}>
-              <TextField {...p.details.address.area} />
-              <TextField {...p.details.address.pincode} />
-            </div>
-            <TextField {...p.details.address.landmark} />
-          </>
-        ) : p.details.pickupText ? (
-          <p className={s.hint}>{p.details.pickupText}</p>
-        ) : null}
+        {p.details.pickupText ? <p className={s.hint}>{p.details.pickupText}</p> : null}
         <TextField {...p.details.noteField} isMultiline />
       </fieldset>
 
       <Choices {...p.payment} />
 
-      <section className={s.ticket} aria-labelledby="ticket-title">
+      <Card as="section" className={s.ticket} ariaLabelledBy="ticket-title">
         <h2 id="ticket-title" className={s.ticketTitle}>{p.summary.title}</h2>
         <ul className={s.items}>
           {p.summary.items.map((i) => (
@@ -121,7 +150,7 @@ export function CheckoutView(p: CheckoutViewProps) {
           ))}
         </dl>
         {p.summary.hint ? <p className={s.hint}>{p.summary.hint}</p> : null}
-      </section>
+      </Card>
 
       <div className={s.footer}>
         {p.blockedMessage ? <span className={s.blocked} role="alert">⚠ {p.blockedMessage}</span> : null}

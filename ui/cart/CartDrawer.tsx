@@ -1,4 +1,7 @@
+'use client';
+
 import { Button } from '../common/Button';
+import { Swirl } from '../common/Swirl';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { QuantityStepper, type QuantityStepperProps } from '../common/QuantityStepper';
 import { Sheet } from '../common/Sheet';
@@ -8,6 +11,8 @@ import s from './cart.module.css';
 export type CartDrawerLineProps = {
   id: string;
   name: string;
+  imageUrl?: string;
+  imageFallback: string;
   isVeg: boolean;
   vegLabel: string;
   optionsText?: string;
@@ -62,11 +67,12 @@ export function CartDrawer(p: CartDrawerProps) {
     >
       {p.notice ? <Notice {...p.notice} /> : null}
       {isEmpty ? (
-        <p className={s.empty}>{p.emptyMessage}</p>
+        <div className={s.empty} role="status"><Swirl /><p className={s.emptyText}>{p.emptyMessage}</p></div>
       ) : (
         <ul className={s.lines}>
           {p.lines.map((l) => (
             <li key={l.id} className={s.line}>
+              <span className={s.thumb} aria-hidden="true">{l.imageUrl ? <img src={l.imageUrl} alt="" loading="lazy" /> : l.imageFallback}</span>
               <div className={s.lineMain}>
                 <span className={s.lineName}><VegMark isVeg={l.isVeg} label={l.vegLabel} />{l.name}</span>
                 {l.optionsText ? <span className={s.lineOpts}>{l.optionsText}</span> : null}

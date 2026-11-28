@@ -1,4 +1,5 @@
 import { Button } from '../common/Button';
+import { Card } from '../common/Card';
 import { TextField, type TextFieldProps } from '../common/TextField';
 import s from './auth.module.css';
 
@@ -18,7 +19,7 @@ export type OtpPanelProps = {
 /** Phone number in, then the 6-digit code. Same panel wherever a customer has to prove their number. */
 export function OtpPanel(p: OtpPanelProps) {
   return (
-    <section className={s.panel} aria-labelledby="otp-title">
+    <Card as="section" className={s.panel} ariaLabelledBy="otp-title">
       <h2 id="otp-title" className={s.title}>{p.title}</h2>
       <p className={s.text}>{p.description}</p>
       <TextField {...p.phoneField} />
@@ -29,6 +30,6 @@ export function OtpPanel(p: OtpPanelProps) {
         <Button label={p.primaryAction.label} variant="primary" onClick={p.primaryAction.onClick} isLoading={p.primaryAction.isLoading} isDisabled={p.primaryAction.isDisabled} />
         {p.secondaryAction ? <Button label={p.secondaryAction.label} variant="ghost" onClick={p.secondaryAction.onClick} isDisabled={p.secondaryAction.isDisabled} /> : null}
       </div>
-    </section>
+    </Card>
   );
 }

@@ -6,6 +6,9 @@ import type { components } from '@/types/api';
 import { OrderStatus, PaymentStatus, Role } from '@/types/enums';
 import type { OrdersAdminViewProps } from '@/ui/orders-admin/OrdersAdminView';
 import type { OrderDetailDialogProps } from '@/ui/orders-admin/OrderDetailDialog';
+import { useTrackingShare } from '@/features/tracking/useTrackingShare';
+import type { ReviewState } from '@/features/tracking/publicTracking';
+import { fetchOrderReviewState } from '@/features/tracking/trackingApi';
 import type { NoticeProps } from '@/ui/common/Notice';
 import { API_ORIGIN, api, errorText, unwrap } from '@/features/api/client';
 import { loadSession } from '@/features/auth/session';
@@ -102,6 +105,21 @@ export function useOrdersAdmin(): OrdersAdminViewProps {
   const riderOptions = useMemo(() => [{ value: '', label: riders.length ? 'Choose a rider…' : 'No active riders' }, ...riders.map((r) => ({ value: r.id, label: r.name ?? r.username ?? r.id }))], [riders]);
 
   const current = detail ? orders.find((o) => o.id === detail.id) : undefined;
+  // Hook at the top level (detailProps below is a plain function). Admin may also switch every link of the order off.
+  const trackingShare = useTrackingShare({ orderId: detail?.id ?? '', canRevoke: true });
+
+  // The customer's review of the open order (delivered deliveries only).
+  const [review, setReview] = useState<ReviewState | undefined>();
+  const reviewable = !!current && !isPickup(current) && current.status === OrderStatus.Delivered;
+  useEffect(() => {
+    setReview(undefined);
+    if (!detail?.id || !reviewable) return;
+    let alive = true;
+    void fetchOrderReviewState(detail.id).then((r) => alive && r.ok && setReview(r.data));
+    return () => {
+      alive = false;
+    };
+  }, [detail?.id, reviewable]);
 
   const run = async (label: string, call: () => Promise<Order>) => {
     if (!detail) return;
@@ -141,7 +159,7 @@ export function useOrdersAdmin(): OrdersAdminViewProps {
         { label: 'Placed', value: formatDateTime(o.createdAt) },
         { label: 'Customer', value: `${o.contactName} · ${o.contactPhone}` },
         isPickup(o) ? { label: 'Pickup', value: 'Customer collects at the shop' } : { label: 'Address', value: addressText(o, true) || '—' },
-        { label: 'Charges', value: `Items ${formatPaise(o.subtotalPaise)} + delivery ${o.deliveryFeePaise ? formatPaise(o.deliveryFeePaise) : 'free'}` },
+        { label: 'Charges', value: `Items ${formatPaise(o.subtotalPaise)}${o.comboSavingsPaise ? ` (after ${formatPaise(o.comboSavingsPaise)} combo savings)` : ''} + delivery ${o.deliveryFeePaise ? formatPaise(o.deliveryFeePaise) : 'free'}` },
         { label: 'Payment', value: `${o.paymentMethod === 'cod' ? 'Cash on delivery' : o.paymentMethod} · ${humanize(o.paymentStatus)}` },
         { label: 'Rider', value: riderName(o.riderId) },
       ],
@@ -155,6 +173,16 @@ export function useOrdersAdmin(): OrdersAdminViewProps {
       log: [...o.statusLog].reverse().map((e, i) => ({ id: `${e.at}-${i}`, text: `${formatDateTime(e.at)} · ${e.from ? humanize(e.from) : 'Created'} → ${humanize(e.to)} · ${humanize(e.byRole)}${e.reason ? ` — ${e.reason}` : ''}` })),
       errorMessage: d.error,
       isBusy: d.busy,
+      review: reviewable && review
+        ? {
+            title: 'Customer review',
+            text: review.state === 'submitted' ? '' : review.state === 'closed' ? 'No review was left.' : 'No review yet.',
+            starsText: review.state === 'submitted' && review.rating ? '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating) : '',
+            starsAria: review.rating ? `${review.rating} out of 5 stars` : '',
+            comment: review.comment,
+          }
+        : undefined,
+      trackingShare: !isPickup(o) && o.status !== OrderStatus.Cancelled && o.status !== OrderStatus.Rejected ? trackingShare : undefined,
       actions,
       reason: { value: d.reason, onChange: (v) => setDetail({ ...d, reason: v, error: undefined }), hint: 'Needed for Reject, Cancel and Override. Logged with the order.' },
       assign:

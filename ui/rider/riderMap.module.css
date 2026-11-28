@@ -1,0 +1,29 @@
+/* Rider order: progress strip + embedded map. Same tokens as rider.module.css. */
+.card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:1.1rem; display:flex; flex-direction:column; gap:.75rem; min-width:0; }
+.title { margin:0; font-size:1.0625rem; font-weight:800; color:var(--secondary); }
+.map { width:100%; height:20rem; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:var(--surface); overflow:hidden; }
+@media (min-width:36rem) { .map { height:24rem; } }
+.summary { margin:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:.25rem .6rem; }
+.summaryMain { font-size:var(--font-size-staff-lg); font-weight:800; color:var(--secondary); font-variant-numeric:tabular-nums; }
+.summaryTo { color:var(--muted); font-weight:600; }
+.arrived { margin:0; padding:.6rem .9rem; border-radius:var(--radius-sm); background:var(--status-ready-bg); color:var(--status-ready-fg); font-weight:700; }
+.legend { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:.25rem 1rem; font-size:.875rem; color:var(--muted); }
+.legendItem { display:inline-flex; align-items:center; gap:.4rem; }
+.swatch { width:.8rem; height:.8rem; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--border-strong); }
+.controls { display:flex; gap:.5rem; }
+.note { margin:0; font-size:.9375rem; color:var(--muted); }
+.warn { margin:0; font-size:.9375rem; font-weight:600; color:#A3231A; }
+.retry { background:none; border:none; padding:0; font:inherit; font-weight:700; color:var(--primary-ink); text-decoration:underline; cursor:pointer; min-height:44px; }
+.retry:focus-visible { outline:3px solid color-mix(in srgb, var(--focus-ring) 55%, transparent); outline-offset:2px; }
+
+/* progress strip */
+.steps { list-style:none; margin:0; padding:.9rem 1rem; display:flex; gap:.25rem; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow-x:auto; }
+.step { flex:1 0 4.5rem; display:flex; flex-direction:column; align-items:center; gap:.3rem; text-align:center; position:relative; color:var(--muted); font-size:.8125rem; font-weight:600; }
+.step:not(:last-child)::after { content:''; position:absolute; top:.8rem; left:calc(50% + .9rem); right:calc(-50% + .9rem); height:2px; background:var(--border-strong); }
+.stepDone:not(:last-child)::after { background:var(--primary); }
+.dot { width:1.6rem; height:1.6rem; border-radius:50%; border:2px solid var(--border-strong); background:var(--card); display:grid; place-items:center; font-size:.8rem; font-weight:800; color:var(--on-primary); z-index:1; }
+.stepDone .dot { background:var(--primary); border-color:var(--primary); }
+.stepNow .dot { border-color:var(--primary); box-shadow:0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent); }
+.stepNow, .stepDone { color:var(--secondary); }
+.stepNow .stepLabel { font-weight:800; }
+.stepTime { font-size:.75rem; color:var(--muted); font-weight:500; font-variant-numeric:tabular-nums; }

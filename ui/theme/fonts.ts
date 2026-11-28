@@ -1,14 +1,10 @@
-import { Anton, Inter, Barlow_Condensed, Lilita_One, Londrina_Solid, Pacifico, Titan_One } from 'next/font/google';
+import { Bagel_Fat_One, Bricolage_Grotesque, Kanit } from 'next/font/google';
 
-const display = Londrina_Solid({ subsets: ['latin'], weight: '400', variable: '--font-display' });
-const chunky = Titan_One({ subsets: ['latin'], weight: '400', variable: '--font-chunky' });
-const condensed = Anton({ subsets: ['latin'], weight: '400', variable: '--font-condensed' });
-const bodyCondensed = Barlow_Condensed({ subsets: ['latin'], weight: ['800', '900'], variable: '--font-body-condensed' });
-const lilita = Lilita_One({ subsets: ['latin'], weight: '400', variable: '--font-lilita' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-body-face' });
-const pacifico = Pacifico({ subsets: ['latin'], weight: '400', variable: '--font-pacifico' });
+/* App fonts. next/font self-hosts them, so there is no layout shift.
+ * Bagel Fat One: display headlines and button labels. Bricolage Grotesque: headings and body. Kanit: small UI labels. */
+const bagel = Bagel_Fat_One({ subsets: ['latin'], weight: '400', variable: '--font-display-face', display: 'swap' });
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], axes: ['opsz'], variable: '--font-body-face', display: 'swap' });
+const kanit = Kanit({ subsets: ['latin'], weight: ['500', '600', '700', '800'], variable: '--font-ui-face', display: 'swap' });
 
 /** className for <html> that exposes every font as a CSS variable. */
-export const fontVariables = [inter, pacifico, display, chunky, condensed, bodyCondensed, lilita]
-  .map((f) => f.variable)
-  .join(' ');
+export const fontVariables = [bricolage, bagel, kanit].map((f) => f.variable).join(' ');

@@ -1,4 +1,7 @@
+'use client';
+
 import { Button } from '../common/Button';
+import { Card } from '../common/Card';
 import { StatusBadge, type StatusTone } from '../common/StatusBadge';
 import s from './kitchen.module.css';
 
@@ -26,7 +29,7 @@ export type OrderCardProps = {
 
 export function OrderCard(p: OrderCardProps) {
   return (
-    <article className={`${s.card} ${p.isDelayed ? s.cardDelayed : ''}`} aria-label={`Order ${p.orderNumber}`}>
+    <Card as="article" isStaggered className={`${s.card} ${p.isDelayed ? s.cardDelayed : ''}`} ariaLabel={`Order ${p.orderNumber}`}>
       <div className={s.cardTop}>
         <span className={s.num}>{p.orderNumber}</span>
         <span className={`${s.fulfil} ${p.isPickup ? s.fulfilPickup : ''}`}>{p.isPickup ? '🛍 ' : '🛵 '}{p.fulfillmentLabel}</span>
@@ -61,6 +64,6 @@ export function OrderCard(p: OrderCardProps) {
           {p.actions.map((a) => <Button key={a.label} label={a.label} variant={a.variant} onClick={a.onClick} isDisabled={p.isBusy} />)}
         </div>
       ) : null}
-    </article>
+    </Card>
   );
 }

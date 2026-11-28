@@ -8,8 +8,8 @@ import type { OrderCardProps } from '@/ui/kitchen/OrderCard';
 export type Order = components['schemas']['OrderDto'];
 export type ColumnId = 'new' | 'preparing' | 'ready';
 
-/** What the board shows. picked_up and later leave the screen. */
-export const ACTIVE_STATUSES: OrderStatus[] = [OrderStatus.Placed, OrderStatus.Accepted, OrderStatus.Preparing, OrderStatus.Ready, OrderStatus.Assigned];
+/** What the board shows. The food is still in the kitchen until picked_up, so that and later leave the screen. */
+export const ACTIVE_STATUSES: OrderStatus[] = [OrderStatus.Placed, OrderStatus.Accepted, OrderStatus.Preparing, OrderStatus.Ready, OrderStatus.Assigned, OrderStatus.RiderAccepted];
 
 /** Minutes an order may sit in a state before it is flagged Delayed. Display only. */
 export const DELAY_AFTER_MIN: Partial<Record<OrderStatus, number>> = {
@@ -34,6 +34,7 @@ export function columnOf(status: string): ColumnId | null {
       return 'preparing';
     case OrderStatus.Ready:
     case OrderStatus.Assigned:
+    case OrderStatus.RiderAccepted:
       return 'ready';
     default:
       return null;
@@ -62,6 +63,7 @@ const STATE_LABEL: Record<string, string> = {
   [OrderStatus.Preparing]: 'Preparing',
   [OrderStatus.Ready]: 'Ready for rider',
   [OrderStatus.Assigned]: 'Rider assigned',
+  [OrderStatus.RiderAccepted]: 'Rider accepted',
 };
 
 export type CardHandlers = { onAdvance: (to: OrderStatus) => void; onReject: () => void };
@@ -70,7 +72,7 @@ export function toCardProps(o: Order, nowMs: number, isBusy: boolean, h: CardHan
   const delayed = isDelayed(o, nowMs);
   const pickup = isPickup(o);
   const base = pickup && o.status === OrderStatus.Ready ? 'Ready for pickup' : (STATE_LABEL[o.status] ?? humanize(o.status));
-  const tone = o.status === OrderStatus.Placed ? 'new' : o.status === OrderStatus.Ready || o.status === OrderStatus.Assigned ? 'ready' : 'preparing';
+  const tone = o.status === OrderStatus.Placed ? 'new' : o.status === OrderStatus.Ready || o.status === OrderStatus.Assigned || o.status === OrderStatus.RiderAccepted ? 'ready' : 'preparing';
 
   const actions: OrderCardProps['actions'] = [];
   if (o.status === OrderStatus.Placed) {

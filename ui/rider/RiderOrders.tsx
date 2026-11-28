@@ -1,6 +1,13 @@
+'use client';
+
+import { motion } from 'motion/react';
 import { Button } from '../common/Button';
+import { Card } from '../common/Card';
+import { EmptyState } from '../common/EmptyState';
+import { Skeleton } from '../common/Skeleton';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { StatusBadge, type StatusTone } from '../common/StatusBadge';
+import { spring, stagger } from '../theme/motion';
 import s from './rider.module.css';
 
 export type RiderTileProps = {
@@ -36,24 +43,28 @@ export function RiderOrders(p: RiderOrdersProps) {
     <>
       <div className={s.titleRow}>
         <h1 className={s.h1}>{p.title}</h1>
-        <span className={`${s.live} ${p.live.isLive ? s.liveOn : ''}`}>{p.live.isLive ? '● ' : '○ '}{p.live.label}</span>
+        <span className={`${s.live} ${p.live.isLive ? s.liveOn : ''}`}><span className={s.liveDot} aria-hidden="true" />{p.live.label}</span>
       </div>
       {p.notice ? <Notice {...p.notice} /> : null}
       <div className={s.tabs} role="tablist" aria-label={p.tabsLabel}>
         {p.tabs.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={t.isSelected} className={`${s.tab} ${t.isSelected ? s.tabOn : ''}`} onClick={t.onSelect}>
-            {t.label}
+            {t.isSelected ? <motion.span layoutId="rider-tab-pill" className={s.tabPill} transition={spring.bouncy} /> : null}
+            <span className={s.tabLabel}>{t.label}</span>
           </button>
         ))}
       </div>
       {p.isLoading ? (
-        <p className={s.center} role="status">{p.loadingLabel}</p>
+        <div className={s.list} role="status" aria-label={p.loadingLabel}>
+          <Skeleton height="7.5rem" />
+          <Skeleton height="7.5rem" />
+        </div>
       ) : p.orders.length === 0 ? (
-        <p className={s.center}>{p.emptyText}</p>
+        <EmptyState text={p.emptyText} />
       ) : (
-        <ul className={s.list}>
+        <motion.ul className={s.list} variants={stagger(0.05)} initial="hidden" animate="show">
           {p.orders.map((o) => (
-            <li key={o.id}>
+            <Card as="li" key={o.id} isStaggered isInteractive className={s.tileCard}>
               <button type="button" className={`${s.tile} ${o.isCashDue ? s.tileCash : ''}`} onClick={o.onOpen} aria-label={`${o.openLabel} ${o.orderNumber}`}>
                 <span className={s.tileTop}>
                   <span className={s.num}>{o.orderNumber}</span>
@@ -70,9 +81,9 @@ export function RiderOrders(p: RiderOrdersProps) {
                   <span className={s.open}>{o.openLabel} ›</span>
                 </span>
               </button>
-            </li>
+            </Card>
           ))}
-        </ul>
+        </motion.ul>
       )}
       <Button label={p.refreshLabel} variant="ghost" onClick={p.onRefresh} />
     </>

@@ -10,7 +10,7 @@ import { defaultSelection, groupProblem, toggleOption, type MenuItem, type Selec
 type Draft = { itemId: string; selection: Selection; quantity: number; note: string };
 
 /** The "customise and add" sheet. Its price is the shop's own quote for exactly what is picked. */
-export function useItemSheet(items: Map<string, MenuItem>) {
+export function useItemSheet(items: Map<string, MenuItem>, onAdded?: (itemName: string) => void) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const item = draft ? items.get(draft.itemId) : undefined;
 
@@ -28,6 +28,7 @@ export function useItemSheet(items: Map<string, MenuItem>) {
   const quickAdd = (menuItem: MenuItem) => {
     if (menuItem.optionGroups.length) return open(menuItem);
     cartActions.add({ menuItemId: menuItem.id, optionIds: [], quantity: 1, note: '', name: menuItem.name });
+    onAdded?.(menuItem.name);
   };
 
   let props: ItemSheetProps | undefined;
@@ -79,6 +80,7 @@ export function useItemSheet(items: Map<string, MenuItem>) {
         isDisabled: !canAdd,
         onClick: () => {
           cartActions.add({ menuItemId: item.id, optionIds, quantity: draft.quantity, note: draft.note, name: item.name });
+          onAdded?.(item.name);
           close();
         },
       },

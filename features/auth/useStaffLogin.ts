@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { LoginFormProps } from '@/ui/staff/LoginForm';
 import { api, errorText, unwrap } from '@/features/api/client';
+import { BRAND } from '@/features/site/brand';
 import { STAFF_HOME, staffPathAllowed } from './access';
 import { isStaffRole, saveSession } from './session';
 
@@ -44,6 +45,7 @@ export function useStaffLogin(): LoginFormProps {
   }, [username, secret, router]);
 
   return {
+    logo: { ...BRAND.logoSticker },
     title: 'Shakes & Rolls staff',
     subtitle: 'Kitchen and admin sign in',
     username,

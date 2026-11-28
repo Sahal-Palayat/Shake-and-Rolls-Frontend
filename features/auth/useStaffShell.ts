@@ -6,6 +6,7 @@ import type { FullPageMessageProps } from '@/ui/common/FullPageMessage';
 import type { StaffShellProps } from '@/ui/staff/StaffShell';
 import { api, ApiError, unwrap } from '@/features/api/client';
 import { humanize } from '@/features/common/format';
+import { BRAND } from '@/features/site/brand';
 import { navFor, staffPathAllowed, STAFF_HOME, STAFF_LOGIN_PATH } from './access';
 import { clearSession, isStaffRole, loadSession, saveSession, type SessionUser } from './session';
 
@@ -64,6 +65,7 @@ export function useStaffShell(): Result {
     user,
     shellProps: {
       brandLabel: 'Shakes & Rolls',
+      logo: { ...BRAND.logoLight },
       navItems: navFor(user.role).map((n) => ({ href: n.href, label: n.label, isActive: pathname === n.href || pathname.startsWith(`${n.href}/`) })),
       userName: user.name ?? user.username ?? 'Staff',
       roleLabel: humanize(user.role),

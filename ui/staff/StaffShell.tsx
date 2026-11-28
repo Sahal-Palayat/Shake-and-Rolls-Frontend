@@ -1,10 +1,16 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { NavPills, TabBar } from '../common/NavPills';
+import { BrandLogo, type BrandLogoProps } from '../brand/BrandLogo';
+import { Blobs } from '../theme/Blobs';
 import s from './staff.module.css';
 
 export type StaffNavItemProps = { href: string; label: string; isActive: boolean };
 
 export type StaffShellProps = {
   brandLabel: string;
+  logo: BrandLogoProps;
   navItems: StaffNavItemProps[];
   userName: string;
   roleLabel: string;
@@ -17,25 +23,12 @@ export type StaffShellProps = {
 export function StaffShell(p: StaffShellProps) {
   return (
     <div className={s.shell}>
+      <Blobs />
       <header className={s.header}>
-        <span className={s.brand}>{p.brandLabel}</span>
-        <nav className={s.nav} aria-label="Staff">
-          {p.navItems.map((n) => (
-            <a
-              key={n.href}
-              href={n.href}
-              className={`${s.navLink} ${n.isActive ? s.navActive : ''}`}
-              aria-current={n.isActive ? 'page' : undefined}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let "open in new tab" work
-                e.preventDefault();
-                p.onNavigate(n.href);
-              }}
-            >
-              {n.label}
-            </a>
-          ))}
-        </nav>
+        <span className={s.brand}><BrandLogo {...p.logo} alt={p.brandLabel} className={s.brandLogo} isPriority /></span>
+        <div className={s.navSlot}>
+          <NavPills items={p.navItems} ariaLabel="Staff" pillId="staff-pill" onNavigate={p.onNavigate} />
+        </div>
         <div className={s.user}>
           <span className={s.userText}>
             <strong>{p.userName}</strong>
@@ -45,6 +38,7 @@ export function StaffShell(p: StaffShellProps) {
         </div>
       </header>
       <main className={s.main}>{p.children}</main>
+      <TabBar items={p.navItems} ariaLabel="Staff" pillId="staff-tab-pill" onNavigate={p.onNavigate} />
     </div>
   );
 }

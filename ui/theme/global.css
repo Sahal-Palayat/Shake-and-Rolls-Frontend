@@ -1,5 +1,39 @@
 @import "tailwindcss";
 
+/* Tailwind v4: expose the brand tokens as utilities (bg-orange, text-ink, rounded-card, ...). */
+@theme inline {
+  --color-orange: var(--orange);
+  --color-orange-ink: var(--orange-ink);
+  --color-orange-soft: var(--orange-soft);
+  --color-cream: var(--cream);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-butter: var(--butter);
+  --color-butter-soft: var(--butter-soft);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --radius-card: var(--r-card);
+  --radius-input: var(--r-input);
+  --radius-sheet: var(--r-sheet);
+  --font-heading: var(--font-heading);
+  --font-sans: var(--font-body);
+}
+
 :root { color-scheme: light; }
-html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
 *, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav) + 12px); }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body); -webkit-font-smoothing: antialiased; }
+
+/* One visible focus ring everywhere: 3px orange-ink, 3px offset. */
+:focus-visible { outline: 3px solid var(--orange-ink); outline-offset: 3px; }
+::selection { background: var(--butter-soft); color: var(--ink); }
+
+/* Reduced motion: no slides, squishes, wiggles, loops or parallax. Opacity fades stay, but short. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

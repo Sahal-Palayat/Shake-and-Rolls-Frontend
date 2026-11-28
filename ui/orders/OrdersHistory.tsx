@@ -1,7 +1,14 @@
+'use client';
+
+import { motion } from 'motion/react';
 import { Button } from '../common/Button';
+import { Card } from '../common/Card';
+import { EmptyState } from '../common/EmptyState';
+import { Skeleton } from '../common/Skeleton';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { StatusBadge, type StatusTone } from '../common/StatusBadge';
 import { OtpPanel, type OtpPanelProps } from '../auth/OtpPanel';
+import { stagger } from '../theme/motion';
 import s from './orders.module.css';
 
 export type HistoryOrderProps = {
@@ -36,17 +43,14 @@ export function OrdersHistory(p: OrdersHistoryProps) {
 
       {p.isLoading ? (
         <ul className={s.list} aria-busy="true" aria-label={p.loadingLabel}>
-          {[0, 1, 2].map((i) => <li key={i} className={s.skeleton} />)}
+          {[0, 1, 2].map((i) => <Skeleton key={i} as="li" height="8rem" />)}
         </ul>
       ) : p.message ? (
-        <div className={s.center} role="status">
-          <p className={s.centerText}>{p.message.text}</p>
-          {p.message.actionLabel && p.message.onAction ? <Button label={p.message.actionLabel} variant="primary" onClick={p.message.onAction} /> : null}
-        </div>
+        <EmptyState text={p.message.text} actionLabel={p.message.actionLabel} onAction={p.message.onAction} />
       ) : (
-        <ul className={s.list}>
+        <motion.ul className={s.list} variants={stagger(0.05)} initial="hidden" animate="show">
           {p.orders.map((o) => (
-            <li key={o.id} className={s.card}>
+            <Card as="li" key={o.id} isStaggered isInteractive className={s.card}>
               <div className={s.cardTop}>
                 <button type="button" className={s.cardOpen} onClick={o.onOpen} aria-label={o.openAriaLabel}>{o.orderNumber}</button>
                 <StatusBadge label={o.badge.label} tone={o.badge.tone} />
@@ -57,9 +61,9 @@ export function OrdersHistory(p: OrdersHistoryProps) {
                 <span className={s.cardTotal}>{o.totalLabel}</span>
                 <Button label={o.reorder.label} variant="ghost" size="sm" onClick={o.reorder.onClick} isLoading={o.reorder.isLoading} />
               </div>
-            </li>
+            </Card>
           ))}
-        </ul>
+        </motion.ul>
       )}
     </div>
   );

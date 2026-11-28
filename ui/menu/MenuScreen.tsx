@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react';
-import { Button } from '../common/Button';
+'use client';
+
+import { motion } from 'motion/react';
+import { EmptyState } from '../common/EmptyState';
+import { Skeleton } from '../common/Skeleton';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { Toggle, type ToggleProps } from '../common/Toggle';
-import { CartBar, type CartBarProps } from '../cart/CartBar';
 import { MenuItemCard, type MenuItemCardProps } from './MenuItemCard';
+import { spring } from '../theme/motion';
 import s from './menu.module.css';
 
 export type MenuTabProps = { id: string; domId: string; label: string; isActive: boolean; onSelect: () => void };
@@ -20,14 +23,11 @@ export type MenuScreenProps = {
   /** Shown instead of the list: load failed, or nothing matches the filters. */
   message?: { text: string; actionLabel?: string; onAction?: () => void };
   notice?: NoticeProps;
-  cartBar?: CartBarProps;
-  /** Overlays (item options sheet, cart drawer). Rendered by the feature when open. */
-  overlays?: ReactNode;
 };
 
 export function MenuScreen(p: MenuScreenProps) {
   return (
-    <div className={`${s.screen} ${p.cartBar ? s.hasCartBar : ''}`}>
+    <div className={s.screen}>
       <div className={s.controls}>
         <div className={s.controlsInner}>
           <div className={s.searchRow}>
@@ -41,7 +41,8 @@ export function MenuScreen(p: MenuScreenProps) {
             <nav className={s.tabs} aria-label={p.tabsLabel}>
               {p.tabs.map((t) => (
                 <button key={t.id} id={t.domId} type="button" className={`${s.tab} ${t.isActive ? s.tabActive : ''}`} aria-current={t.isActive ? 'true' : undefined} onClick={t.onSelect}>
-                  {t.label}
+                  {t.isActive ? <motion.span layoutId="menu-tab-pill" className={s.tabPill} transition={spring.bouncy} /> : null}
+                  <span className={s.tabLabel}>{t.label}</span>
                 </button>
               ))}
             </nav>
@@ -53,13 +54,10 @@ export function MenuScreen(p: MenuScreenProps) {
 
       {p.isLoading ? (
         <ul className={s.skeletonList} aria-busy="true" aria-label={p.loadingLabel}>
-          {[0, 1, 2, 3].map((i) => <li key={i} className={s.skeleton} />)}
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} as="li" height="8.5rem" />)}
         </ul>
       ) : p.message ? (
-        <div className={s.state} role="status">
-          <p className={s.stateText}>{p.message.text}</p>
-          {p.message.actionLabel && p.message.onAction ? <Button label={p.message.actionLabel} onClick={p.message.onAction} variant="primary" /> : null}
-        </div>
+        <EmptyState text={p.message.text} actionLabel={p.message.actionLabel} onAction={p.message.onAction} />
       ) : (
         <div className={s.content}>
           {p.sections.map((sec) => (
@@ -74,8 +72,6 @@ export function MenuScreen(p: MenuScreenProps) {
         </div>
       )}
 
-      {p.cartBar ? <CartBar {...p.cartBar} /> : null}
-      {p.overlays}
     </div>
   );
 }

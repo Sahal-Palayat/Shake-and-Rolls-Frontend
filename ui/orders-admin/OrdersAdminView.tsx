@@ -1,4 +1,5 @@
 import { Button } from '../common/Button';
+import { Skeleton } from '../common/Skeleton';
 import { Notice, type NoticeProps } from '../common/Notice';
 import { SelectField } from '../common/SelectField';
 import { StatusBadge, type StatusTone } from '../common/StatusBadge';
@@ -56,7 +57,7 @@ export function OrdersAdminView(p: OrdersAdminViewProps) {
       </div>
       <span className={s.muted}>{p.countLabel}</span>
       <div className={s.tableWrap}>
-        {p.isLoading ? <p className={s.empty}>Loading…</p> : p.rows.length === 0 ? <p className={s.empty}>{p.emptyText}</p> : (
+        {p.isLoading ? <div className={s.empty} role="status" aria-label="Loading"><Skeleton height="10rem" /></div> : p.rows.length === 0 ? <p className={s.empty}>{p.emptyText}</p> : (
           <table className={s.table}>
             <thead><tr><th scope="col">Order</th><th scope="col">Placed</th><th scope="col">Customer</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col">Payment</th><th scope="col">Rider</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
             <tbody>

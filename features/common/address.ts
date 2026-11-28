@@ -7,7 +7,8 @@ type OrderLike = Pick<components['schemas']['OrderDto'], 'fulfillment' | 'delive
 export function addressText(o: OrderLike, withPincode = false): string {
   const a = o.deliveryAddress;
   if (o.fulfillment === Fulfillment.Pickup || !a) return '';
-  return [a.line1, a.area, a.landmark && `Near ${a.landmark}`, withPincode ? a.pincode : undefined].filter(Boolean).join(', ');
+  const door = [a.houseName, a.buildingName, a.floor && `Floor ${a.floor}`];
+  return [...door, a.line1, a.area, a.landmark && `Near ${a.landmark}`, withPincode ? a.pincode : undefined].filter(Boolean).join(', ');
 }
 
 export const isPickup = (o: Pick<components['schemas']['OrderDto'], 'fulfillment'>) => o.fulfillment === Fulfillment.Pickup;

@@ -1,8 +1,7 @@
-'use client';
+import { MenuAdminContent } from '@/ui/menu-admin/MenuAdminContent';
 
-import { useMenuAdmin } from '@/features/menu-admin/useMenuAdmin';
-import { MenuAdminView } from '@/ui/menu-admin/MenuAdminView';
+export const instant = false;
 
 export default function MenuAdminPage() {
-  return <MenuAdminView {...useMenuAdmin()} />;
+  return <MenuAdminContent />;
 }

@@ -1,48 +1,37 @@
 import type { ReactNode } from 'react';
+import { AnnouncementBar, type AnnouncementBarProps } from '../site/AnnouncementBar';
+import { MobileCartBar, type MobileCartBarProps } from '../site/MobileCartBar';
+import { MobileMenu, type MobileMenuProps } from '../site/MobileMenu';
+import { SearchOverlay, type SearchOverlayProps } from '../site/SearchOverlay';
+import { SiteFooter, type SiteFooterProps } from '../site/SiteFooter';
+import { SiteHeader, type SiteHeaderProps } from '../site/SiteHeader';
+import { Toast, type ToastProps } from '../site/Toast';
 import s from './customer.module.css';
 
-export type CustomerNavItemProps = { href: string; label: string; isActive: boolean };
-
 export type CustomerShellProps = {
-  brandLabel: string;
-  brandHref: string;
-  tagline: string;
-  navItems: CustomerNavItemProps[];
-  /** Present only when someone is signed in. */
-  signOut?: { label: string; onClick: () => void };
-  onNavigate: (href: string) => void;
+  announcements: AnnouncementBarProps;
+  header: SiteHeaderProps;
+  mobileMenu: MobileMenuProps;
+  search: SearchOverlayProps;
+  footer: SiteFooterProps;
+  toast: ToastProps;
+  cartBar: MobileCartBarProps;
+  /** The home page runs edge to edge; every other page sits in a centred column. */
+  isFullBleed: boolean;
   children: ReactNode;
 };
 
-const plainClick = (e: React.MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0); // let "open in new tab" work
-
 export function CustomerShell(p: CustomerShellProps) {
-  const go = (href: string) => (e: React.MouseEvent) => {
-    if (!plainClick(e)) return;
-    e.preventDefault();
-    p.onNavigate(href);
-  };
   return (
-    <div className={s.root}>
-      <header className={s.header}>
-        <div className={s.headerInner}>
-          <div className={s.brandBlock}>
-            <a href={p.brandHref} className={s.brand} onClick={go(p.brandHref)}>{p.brandLabel}</a>
-            <span className={s.tagline}>{p.tagline}</span>
-          </div>
-          <div className={s.right}>
-            <nav className={s.nav} aria-label="Main">
-              {p.navItems.map((n) => (
-                <a key={n.href} href={n.href} className={`${s.navLink} ${n.isActive ? s.navActive : ''}`} aria-current={n.isActive ? 'page' : undefined} onClick={go(n.href)}>
-                  {n.label}
-                </a>
-              ))}
-            </nav>
-            {p.signOut ? <button type="button" className={s.signOut} onClick={p.signOut.onClick}>{p.signOut.label}</button> : null}
-          </div>
-        </div>
-      </header>
-      <main className={s.main}>{p.children}</main>
+    <div className={`${s.root} ${p.cartBar.isVisible ? s.hasFab : ''}`}>
+      <AnnouncementBar {...p.announcements} />
+      <SiteHeader {...p.header} />
+      <main className={`${s.main} ${p.isFullBleed ? '' : s.page}`} id="main">{p.children}</main>
+      <SiteFooter {...p.footer} />
+      <MobileMenu {...p.mobileMenu} />
+      <SearchOverlay {...p.search} />
+      <MobileCartBar {...p.cartBar} />
+      <Toast {...p.toast} />
     </div>
   );
 }

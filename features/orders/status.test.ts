@@ -4,12 +4,17 @@ import { closeReason, headlineFor, isTerminal, stepsFor, statusLabel } from './s
 const o = (status: string, fulfillment = 'delivery', log: { to: string; at: string; reason?: string }[] = []) => ({ status, fulfillment, statusLog: log }) as never;
 
 describe('stepsFor', () => {
-  it('delivery has 7 steps, pickup 5 (no rider legs)', () => {
-    expect(stepsFor(o('placed'))).toHaveLength(7);
+  it('delivery has 8 steps, pickup 5 (no rider legs)', () => {
+    expect(stepsFor(o('placed'))).toHaveLength(8);
     expect(stepsFor(o('placed', 'pickup')).map((s) => s.status)).toEqual(['placed', 'accepted', 'preparing', 'ready', 'delivered']);
   });
   it('marks done / current / todo', () => {
-    expect(stepsFor(o('preparing')).map((s) => s.state)).toEqual(['done', 'done', 'current', 'todo', 'todo', 'todo', 'todo']);
+    expect(stepsFor(o('preparing')).map((s) => s.state)).toEqual(['done', 'done', 'current', 'todo', 'todo', 'todo', 'todo', 'todo']);
+  });
+  it('a rider-accepted order still shows as the "Rider assigned" step', () => {
+    const s = stepsFor(o('rider_accepted'));
+    expect(s.find((x) => x.state === 'current')?.status).toBe('assigned');
+    expect(stepsFor(o('out_for_delivery')).find((x) => x.state === 'current')?.label).toBe('On the way');
   });
   it('a finished order is all done', () => expect(stepsFor(o('delivered', 'pickup')).every((s) => s.state === 'done')).toBe(true));
   it('shows the time a step was reached', () => expect(stepsFor(o('accepted', 'delivery', [{ to: 'placed', at: 'T1' }, { to: 'accepted', at: 'T2' }])).map((s) => s.at).slice(0, 3)).toEqual(['T1', 'T2', undefined]));

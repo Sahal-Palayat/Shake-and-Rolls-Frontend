@@ -1,75 +1,131 @@
 /*
- * App palette (every page except /home, which uses its own --lp-* tokens).
- * Brand = orange. Re-theme by editing the base values below; components use tokens only.
+ * shakesnrolls design tokens.
+ * Brand orange on a warm paper background, cream for support, deep orange for hover, night navy for the storefront accent.
+ * Customer pages use cream/white text ON orange (set by .root in customer.module.css via --on-primary);
+ * staff and rider tools keep dark ink on orange because it passes AA at small sizes.
+ * The old token names (--primary, --secondary, --card, ...) are kept as aliases so every
+ * existing CSS module keeps working and picks up the new look automatically.
  */
 :root {
-  /* base (adjustable) */
-  --bg: #FFF9F3;        /* warm page background */
-  --primary: #F26B1D;   /* brand orange */
-  --secondary: #4A2F21; /* deep brown: headings, dark surfaces */
-  --text: #1F1712;      /* body text */
+  /* brand */
+  --orange: #FF5A01;       /* primary: nav, buttons, active states, key icons (fills, not small text) */
+  --orange-ink: #B83C00;   /* orange for text/links on light backgrounds (AA) */
+  --orange-soft: #FFE3D1;  /* tinted backgrounds, hover fills */
+  --deep: #C44300;         /* hover and pressed orange, dark panels */
+  --cream: #FCE4C0;        /* text on orange, sticker and badge fill, support panels */
+  --bg: #FFF6EA;           /* page background (warm paper) */
+  --surface: #FFFFFF;      /* cards, inputs */
+  --night: #131A33;        /* storefront navy: announcement bar, dark sections, tags */
+  --night-2: #1C2547;
 
-  /* text that sits ON a base colour. Orange + white fails AA, so primary gets dark text. */
-  --on-primary: var(--text);
-  --on-secondary: #FFF9F3;
+  /* two complements, used sparingly. Never put teal and butter side by side in one component. */
+  --teal: #14B8A6;         /* fresh: success, new, available */
+  --teal-soft: #D5F5F0;
+  --teal-ink: #0B6B5F;     /* teal for text on --teal-soft (AA) */
+  --butter: #FFC933;       /* delight: stars, sparkles, offers */
+  --butter-soft: #FFF1BF;
+  --butter-ink: #7A5200;   /* butter for text on --butter-soft (AA) */
 
-  /* surfaces + lines */
-  --card: #FFFFFF;
-  --surface: color-mix(in srgb, var(--bg) 70%, var(--secondary) 5%);
-  --surface-raised: var(--card);
-  --border: #EEE3D8;
-  --border-strong: #D9C8B9;
-  --muted: #7A6A5E;
-  --primary-hover: color-mix(in srgb, var(--primary) 88%, #000);
-  --primary-tint: color-mix(in srgb, var(--primary) 12%, #fff);
-  --primary-ink: #B8470A;   /* orange for TEXT on light backgrounds (AA) */
-  --secondary-tint: color-mix(in srgb, var(--secondary) 8%, #fff);
-  --focus-ring: #C2410C;
-  --overlay: color-mix(in srgb, var(--text) 45%, transparent);
+  /* text and lines */
+  --ink: #2B1407;          /* deep cocoa text, also used ON orange in staff tools */
+  --muted: #6F4C36;        /* secondary text (AA on bg, white and cream) */
+  --line: #F1DBC0;         /* borders and dividers */
+  --line-strong: #DDBF99;  /* checkbox, radio and chip outlines that need a bit more presence */
+  --danger: #D92D20;
+  --danger-ink: #A3231A;   /* danger for small text on light backgrounds */
+  --danger-soft: #FDE2DF;
 
-  /* depth */
-  --shadow-sm: 0 1px 2px rgb(74 47 33 / .06), 0 1px 3px rgb(74 47 33 / .06);
-  --shadow-md: 0 4px 12px rgb(74 47 33 / .08), 0 2px 4px rgb(74 47 33 / .05);
-  --shadow-lg: 0 16px 40px rgb(74 47 33 / .18);
+  /* shape and depth: soft, chunky, friendly */
+  --r-card: 24px;
+  --r-btn: 999px;
+  --r-input: 16px;
+  --r-sheet: 28px;
+  --shadow-s: 0 2px 0 var(--line), 0 6px 14px rgba(255, 90, 0, .08);
+  --shadow-m: 0 3px 0 var(--line), 0 12px 28px rgba(255, 90, 0, .14);
+  --shadow-btn: none;      /* buttons are flat pills now */
+  --shadow-sheet: 0 -8px 40px rgba(43, 20, 8, .18);
+
+  /* ---- aliases for the existing CSS modules (do not remove) ---- */
+  --primary: var(--orange);
+  --primary-ink: var(--orange-ink);
+  --primary-tint: var(--orange-soft);
+  --primary-hover: #E84F00;
+  --secondary: var(--ink);
+  --text: var(--ink);
+  --on-primary: var(--ink);           /* white on #FF5A00 fails AA, so dark cocoa */
+  --on-secondary: var(--bg);
+  --card: var(--surface);
+  --surface-raised: var(--surface);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --focus-ring: var(--orange-ink);
+  --overlay: color-mix(in srgb, var(--ink) 42%, transparent);
+
+  --radius: var(--r-card);
+  --radius-sm: var(--r-input);
+  --shadow-sm: var(--shadow-s);
+  --shadow-md: var(--shadow-m);
+  --shadow-lg: 0 20px 48px rgba(43, 20, 8, .22);
 
   /* order status chips. Always paired with an icon + a label, never colour alone. */
-  --status-new-bg: var(--primary-tint);
-  --status-new-fg: var(--primary-ink);
-  --status-new-border: color-mix(in srgb, var(--primary) 35%, #fff);
-  --status-preparing-bg: #FFF1D6;
-  --status-preparing-fg: #8A5A00;
+  --status-new-bg: var(--orange-soft);
+  --status-new-fg: var(--orange-ink);
+  --status-new-border: #F7B88F;
+  --status-preparing-bg: var(--butter-soft);
+  --status-preparing-fg: var(--butter-ink);
   --status-preparing-border: #F3D58F;
-  --status-ready-bg: #DDF3E4;
-  --status-ready-fg: #17663A;
-  --status-ready-border: #A8DDB9;
-  --status-delayed-bg: #FDE2DF;
-  --status-delayed-fg: #A3231A;
+  --status-ready-bg: var(--teal-soft);
+  --status-ready-fg: var(--teal-ink);
+  --status-ready-border: #9EE3D9;
+  --status-delayed-bg: var(--danger-soft);
+  --status-delayed-fg: var(--danger-ink);
   --status-delayed-border: #F5B5AE;
-  --status-closed-bg: var(--surface);
+  --status-closed-bg: var(--cream);
   --status-closed-fg: var(--muted);
-  --status-closed-border: var(--border);
+  --status-closed-border: var(--line);
 
   /* veg / non-veg marks. Shape carries the meaning; colour is a bonus. */
   --veg: #1F8A4C;
   --nonveg: #B3261E;
 
-  /* type */
-  --font-display: var(--font-display-face, 'Arial Black', 'Helvetica Neue', Arial, sans-serif);
-  --font-body: var(--font-body-face, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
-  --font-heading: var(--font-body);
+  /* type: Bagel Fat One for display and button labels, Bricolage Grotesque for headings and body, Kanit for small UI labels (loaded with next/font in fonts.ts) */
+  --font-display: var(--font-display-face, 'Arial Black'), 'Helvetica Neue', Arial, sans-serif;
+  --font-body: var(--font-body-face, 'Bricolage Grotesque'), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-body-face, 'Bricolage Grotesque'), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: var(--font-ui-face, 'Kanit'), var(--font-body-face, 'Bricolage Grotesque'), system-ui, sans-serif;
+  --font-btn: var(--font-body);  /* customer pages switch this to the display face */
+  --btn-weight: 700;             /* ...and to 400, because Bagel Fat One is already heavy */
 
-  /* shape + type scale */
-  --radius: 14px;
-  --radius-sm: 10px;
+  /* storefront layout scale (customer pages) */
+  --pad: clamp(20px, 5vw, 64px);
+  --sec: clamp(72px, 9vw, 128px);
+  --gap: clamp(16px, 2vw, 24px);
+  --nav: 76px;
+
+  /* type scale in rem so Dynamic Type / browser text size works */
+  --fs-large-title: 2.125rem;  /* 34 / 41 */
+  --lh-large-title: 2.5625rem;
+  --fs-title: 1.75rem;         /* 28 / 34 */
+  --lh-title: 2.125rem;
+  --fs-headline: 1.0625rem;    /* 17 / 22, semibold */
+  --lh-headline: 1.375rem;
+  --fs-body: 1.0625rem;        /* 17 / 22 */
+  --lh-body: 1.375rem;
+  --fs-callout: 1rem;          /* 16 / 21 */
+  --lh-callout: 1.3125rem;
+  --fs-footnote: 0.8125rem;    /* 13 / 18 */
+  --lh-footnote: 1.125rem;
+
   --space: 0.5rem;
-  --font-size-base: 1rem;
-  --font-size-staff: 1.0625rem;
+  --font-size-base: var(--fs-body);
+  --font-size-staff: var(--fs-body);
   --font-size-staff-lg: 1.25rem;
   --tap-min: 48px;
-
-  --font-size-control: var(--font-size-staff);
-  --font-size-control-lg: var(--font-size-staff-lg);
+  --font-size-control: var(--fs-callout);
+  --font-size-control-lg: 1.25rem;
 }
 
 /* visually hidden, still read by screen readers */
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+@media (max-width: 1023px) { :root { --nav: 68px; } }

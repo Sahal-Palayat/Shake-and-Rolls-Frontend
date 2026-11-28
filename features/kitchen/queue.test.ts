@@ -11,7 +11,8 @@ describe('kitchen queue', () => {
     expect(columnOf('preparing')).toBe('preparing');
     expect(columnOf('ready')).toBe('ready');
     expect(columnOf('assigned')).toBe('ready');
-    for (const s of ['picked_up', 'delivered', 'rejected', 'cancelled']) expect(columnOf(s)).toBeNull();
+    expect(columnOf('rider_accepted')).toBe('ready'); // still at the shop until picked up
+    for (const s of ['picked_up', 'out_for_delivery', 'delivered', 'rejected', 'cancelled']) expect(columnOf(s)).toBeNull();
   });
   it('upsert replaces, adds oldest-first, and drops finished orders', () => {
     let l: Order[] = [];

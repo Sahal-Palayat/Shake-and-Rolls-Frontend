@@ -72,3 +72,27 @@ describe('toOrderLines', () => {
   });
   it('omits empty optionIds and note', () => expect(toOrderLines(addLine([], mk()))).toEqual([{ menuItemId: A, quantity: 1 }]));
 });
+
+describe('combo lines', () => {
+  const comboId = 'c'.repeat(24);
+  const roll: CartLineInput = { menuItemId: 'a'.repeat(24), optionIds: [], quantity: 1, note: '', name: 'Roll', comboId, comboRef: 'r1', comboName: 'Student combo' };
+  const shake: CartLineInput = { ...roll, menuItemId: 'b'.repeat(24), name: 'Shake' };
+  const plain: CartLineInput = { menuItemId: 'a'.repeat(24), optionIds: [], quantity: 1, note: '', name: 'Roll' };
+
+  it('never merge with the same item outside the combo, or with another combo', () => {
+    const c = [roll, shake, plain, { ...roll, comboRef: 'r2' }].reduce(addLine, [] as ReturnType<typeof addLine>);
+    expect(c).toHaveLength(4);
+  });
+  it('quantity and removal apply to the whole combo', () => {
+    const c = [roll, shake, plain].reduce(addLine, [] as ReturnType<typeof addLine>);
+    const up = setQuantity(c, c[0].key, 3);
+    expect(up.map((l) => l.quantity)).toEqual([3, 3, 1]);
+    expect(removeLine(c, c[1].key).map((l) => l.name)).toEqual(['Roll']);
+    expect(setQuantity(c, c[1].key, 0)).toHaveLength(1);
+  });
+  it('sends comboId + comboRef and survives a storage round trip', () => {
+    const c = [roll, shake].reduce(addLine, [] as ReturnType<typeof addLine>);
+    expect(toOrderLines(c)[0]).toMatchObject({ comboId, comboRef: 'r1' });
+    expect(parseCart(JSON.stringify(c))).toEqual(c);
+  });
+});

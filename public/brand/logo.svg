@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 765 470" role="img" aria-label="shakesnrolls (logo placeholder)">
+  <!-- PLACEHOLDER. Replace this file with the real wide logo (cream version, it sits on orange). Keep the 765x470 ratio or update BRAND.logo. -->
+  <rect x="14" y="14" width="737" height="442" rx="72" fill="none" stroke="#FCE4C0" stroke-width="12" stroke-dasharray="30 22" stroke-linecap="round"/>
+  <g fill="#FCE4C0" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-weight="900" text-anchor="middle">
+    <text x="382.5" y="222" font-size="148" letter-spacing="-4">shakes</text>
+    <text x="382.5" y="366" font-size="148" letter-spacing="-4">nrolls</text>
+  </g>
+</svg>

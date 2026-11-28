@@ -1,8 +1,18 @@
-'use client';
+import type { Metadata } from 'next';
+import { HomeContainer } from '@/features/home/HomeContainer';
+import { BRAND } from '@/features/site/brand';
+import { pageMetadata, shopJsonLd } from '@/features/site/seo';
 
-import { useMenuScreen } from '@/features/menu/useMenuScreen';
-import { MenuScreen } from '@/ui/menu/MenuScreen';
+export const metadata: Metadata = pageMetadata({
+  absoluteTitle: `${BRAND.name} | ${BRAND.tagline}`,
+  path: '/',
+});
 
-export default function MenuPage() {
-  return <MenuScreen {...useMenuScreen()} />;
+export default function HomePage() {
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(shopJsonLd()).replace(/</g, '\\u003c') }} />
+      <HomeContainer />
+    </>
+  );
 }

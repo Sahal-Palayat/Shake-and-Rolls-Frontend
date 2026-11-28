@@ -101,6 +101,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/combos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CombosController_listPublic"];
+        put?: never;
+        post: operations["CombosController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/combos/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CombosController_listAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/combos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["CombosController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["CombosController_update"];
+        trace?: never;
+    };
     "/api/menu": {
         parameters: {
             query?: never;
@@ -229,6 +277,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/delivery/area": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DeliveryController_area"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orders/quote": {
         parameters: {
             query?: never;
@@ -351,6 +415,102 @@ export interface paths {
         get: operations["UploadsController_serve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/tracking-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrdersController_createTrackingLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/tracking-links/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrdersController_revokeTrackingLinks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrdersController_reviewState"];
+        put?: never;
+        post: operations["OrdersController_submitReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/track/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TrackingController_snapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/track/{token}/review-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TrackingController_reviewToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/by-token/{reviewToken}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewTokenController_state"];
+        put?: never;
+        post: operations["ReviewTokenController_submit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -565,8 +725,104 @@ export interface components {
             optionIds?: string[];
             /** @example Less spicy */
             note?: string;
+            /** @description Combo this line belongs to (GET /combos). Send with comboRef. */
+            comboId?: string;
+            /** @description Client label grouping the lines of ONE combo. */
+            comboRef?: string;
+        };
+        ComboSlotInputDto: {
+            /** @description Existing slot id. Omit for a new slot. */
+            id?: string;
+            label: string;
+            categoryId: string;
+            /** @default false */
+            isOptional?: boolean;
+        };
+        CreateComboDto: {
+            name: string;
+            description?: string;
+            /** @description Whole percent off the combo items, 0-90. */
+            discountPercent: number;
+            slots: components["schemas"]["ComboSlotInputDto"][];
+            /** @default true */
+            isActive?: boolean;
+            /** @default 0 */
+            sortOrder?: number;
+        };
+        UpdateComboDto: {
+            name?: string;
+            description?: string;
+            discountPercent?: number;
+            slots?: components["schemas"]["ComboSlotInputDto"][];
+            isActive?: boolean;
+            sortOrder?: number;
+        };
+        ComboDto: {
+            id: string;
+            name: string;
+            description?: string;
+            discountPercent: number;
+            slots: components["schemas"]["ComboSlotDto"][];
+            isActive: boolean;
+            sortOrder: number;
+        };
+        ComboSlotDto: {
+            id: string;
+            label: string;
+            categoryId: string;
+            isOptional: boolean;
+        };
+        PublicComboSlotDto: {
+            id: string;
+            label: string;
+            categoryId: string;
+            isOptional: boolean;
+            /** @description Available items that can fill this slot, in menu order. */
+            items: components["schemas"]["MenuItemDto"][];
+        };
+        PublicComboDto: {
+            id: string;
+            name: string;
+            description?: string;
+            discountPercent: number;
+            slots: components["schemas"]["PublicComboSlotDto"][];
+        };
+        AppliedComboDto: {
+            comboId: string;
+            comboRef: string;
+            name: string;
+            discountPercent: number;
+            quantity: number;
+            itemsPaise: number;
+            savingsPaise: number;
+        };
+        LatLngDto: {
+            lat: number;
+            lng: number;
+        };
+        DeliveryAreaDto: {
+            /** @description false = no area configured, delivery is not restricted. */
+            isRestricted: boolean;
+            center?: components["schemas"]["LatLngDto"];
+            /** @description Delivery radius around the shop, metres. Ignored by clients when polygon is present. */
+            radiusMeters?: number;
+            polygon?: components["schemas"]["LatLngDto"][];
         };
         DeliveryAddressInputDto: {
+            /**
+             * @description PRIMARY delivery location. Checked against the delivery area. The text address is only a label.
+             * @example 11.8745
+             */
+            latitude: number;
+            /** @example 75.3704 */
+            longitude: number;
+            /** @enum {string} */
+            locationSource?: "gps" | "search" | "pin";
+            placeId?: string;
+            formattedAddress?: string;
+            houseName?: string;
+            buildingName?: string;
+            floor?: string;
             line1: string;
             area?: string;
             landmark?: string;
@@ -630,8 +886,19 @@ export interface components {
             /** @description (base + options) x quantity, paise */
             lineTotalPaise: number;
             note?: string;
+            comboRef?: string;
+            comboName?: string;
         };
         DeliveryAddressDto: {
+            latitude?: number;
+            longitude?: number;
+            /** @enum {string} */
+            locationSource?: "gps" | "search" | "pin";
+            placeId?: string;
+            formattedAddress?: string;
+            houseName?: string;
+            buildingName?: string;
+            floor?: string;
             line1: string;
             area?: string;
             landmark?: string;
@@ -639,9 +906,9 @@ export interface components {
         };
         StatusLogEntryDto: {
             /** @enum {string|null} */
-            from: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "picked_up" | "delivered" | "rejected" | "cancelled" | null;
+            from: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "rider_accepted" | "picked_up" | "out_for_delivery" | "delivered" | "rejected" | "cancelled" | null;
             /** @enum {string} */
-            to: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "picked_up" | "delivered" | "rejected" | "cancelled";
+            to: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "rider_accepted" | "picked_up" | "out_for_delivery" | "delivered" | "rejected" | "cancelled";
             /** @enum {string} */
             byRole: "customer" | "kitchen" | "rider" | "admin";
             /** @description Omitted for customers. */
@@ -654,8 +921,11 @@ export interface components {
             lines: components["schemas"]["OrderLineDto"][];
             /** @enum {string} */
             fulfillment: "delivery" | "pickup";
-            /** @description Items only, paise */
+            /** @description Items after combo savings, paise */
             subtotalPaise: number;
+            /** @description Paise taken off by combos. 0 = none. */
+            comboSavingsPaise: number;
+            combos: components["schemas"]["AppliedComboDto"][];
             /** @description Paise */
             deliveryFeePaise: number;
             /** @description subtotal + delivery fee, paise */
@@ -671,7 +941,7 @@ export interface components {
             id: string;
             orderNumber: string;
             /** @enum {string} */
-            status: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "picked_up" | "delivered" | "rejected" | "cancelled";
+            status: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "rider_accepted" | "picked_up" | "out_for_delivery" | "delivered" | "rejected" | "cancelled";
             /** @enum {string} */
             paymentStatus: "cod_pending" | "payment_pending" | "paid" | "failed" | "refunded" | "cod_collected";
             /** @enum {string} */
@@ -679,8 +949,11 @@ export interface components {
             lines: components["schemas"]["OrderLineDto"][];
             /** @enum {string} */
             fulfillment: "delivery" | "pickup";
-            /** @description Items only, paise */
+            /** @description Items after combo savings, paise */
             subtotalPaise: number;
+            /** @description Paise taken off by combos. 0 = none. */
+            comboSavingsPaise: number;
+            combos: components["schemas"]["AppliedComboDto"][];
             /** @description Paise. 0 for pickup or free delivery */
             deliveryFeePaise: number;
             /** @description subtotal + delivery fee, paise */
@@ -699,7 +972,7 @@ export interface components {
         };
         UpdateOrderStatusDto: {
             /** @enum {string} */
-            status: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "picked_up" | "delivered" | "rejected" | "cancelled";
+            status: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "rider_accepted" | "picked_up" | "out_for_delivery" | "delivered" | "rejected" | "cancelled";
             /** @description Required when status = assigned. Rejected for any other status. */
             riderId?: string;
             /** @description Why (rejection / cancellation). */
@@ -709,7 +982,7 @@ export interface components {
         };
         OverrideOrderStatusDto: {
             /** @enum {string} */
-            status: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "picked_up" | "delivered" | "rejected" | "cancelled";
+            status: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "rider_accepted" | "picked_up" | "out_for_delivery" | "delivered" | "rejected" | "cancelled";
             /** @description Why the override is needed (3-200 chars). Logged. */
             reason: string;
             /** @description Required for assigned / picked_up / delivered when the order has no rider yet. */
@@ -721,6 +994,92 @@ export interface components {
              * @example http://localhost:3000/api/uploads/3f2a....jpg
              */
             url: string;
+        };
+        TrackingLinkDto: {
+            /** @example https://yourdomain.com/track/Zk3... */
+            url: string;
+            /** @description ISO time. The link stops showing live tracking after this (24 h after generation). */
+            expiresAt: string;
+        };
+        TrackingRevokeResultDto: {
+            /** @description How many links were switched off. */
+            revoked: number;
+        };
+        PublicPointDto: {
+            latitude: number;
+            longitude: number;
+        };
+        PublicItemDto: {
+            name: string;
+            quantity: number;
+        };
+        PublicTimelineEntryDto: {
+            /** @enum {string} */
+            status: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "rider_accepted" | "picked_up" | "out_for_delivery" | "delivered" | "rejected" | "cancelled";
+            at: string;
+        };
+        PublicTrackingOrderDto: {
+            /**
+             * @description The human code (not the database id).
+             * @example SR-7K4M2Q
+             */
+            orderNumber: string;
+            /** @enum {string} */
+            status: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "rider_accepted" | "picked_up" | "out_for_delivery" | "delivered" | "rejected" | "cancelled";
+            createdAt: string;
+            updatedAt: string;
+            /** @description True while the rider is on this delivery (accepted .. out for delivery): the live map is meaningful. */
+            isLive: boolean;
+            /** @description The delivery pin. Only present while isLive, so a finished order stops exposing the address. */
+            destination?: components["schemas"]["PublicPointDto"];
+            items: components["schemas"]["PublicItemDto"][];
+            timeline: components["schemas"]["PublicTimelineEntryDto"][];
+        };
+        ReviewStateDto: {
+            /**
+             * @description unavailable = not delivered yet. available = can be submitted. submitted = already reviewed. closed = review window over.
+             * @enum {string}
+             */
+            state: "unavailable" | "available" | "submitted" | "closed";
+            rating?: number;
+            comment?: string;
+        };
+        TrackingSnapshotDto: {
+            order: components["schemas"]["PublicTrackingOrderDto"];
+            /** @description ISO time this link stops working for live tracking. */
+            expiresAt: string;
+            review: components["schemas"]["ReviewStateDto"];
+        };
+        TrackingErrorDto: {
+            statusCode: number;
+            /** @enum {string} */
+            code: "invalid" | "expired" | "revoked" | "cancelled";
+            /** @description Plain-language text, safe to show to the customer. */
+            message: string;
+            /** @description Only on `expired`: the order was delivered and can still be reviewed. */
+            reviewAvailable?: boolean;
+        };
+        ReviewTokenDto: {
+            reviewToken: string;
+            /** @description ISO time the review token stops working (end of the review window). */
+            expiresAt: string;
+        };
+        ReviewTokenStateDto: {
+            /** @example SR-7K4M2Q */
+            orderNumber: string;
+            review: components["schemas"]["ReviewStateDto"];
+            expiresAt: string;
+        };
+        SubmitReviewDto: {
+            /** @example 5 */
+            rating: number;
+            /** @example Hot and quick! */
+            comment?: string;
+        };
+        ReviewDto: {
+            rating: number;
+            comment?: string;
+            createdAt: string;
         };
     };
     responses: never;
@@ -884,6 +1243,112 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserSummaryDto"];
                 };
+            };
+        };
+    };
+    CombosController_listPublic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Active combos the customer can complete right now, with the items for each slot. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicComboDto"][];
+                };
+            };
+        };
+    };
+    CombosController_listAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComboDto"][];
+                };
+            };
+        };
+    };
+    CombosController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateComboDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComboDto"];
+                };
+            };
+        };
+    };
+    CombosController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateComboDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComboDto"];
+                };
+            };
+        };
+    };
+    CombosController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1156,9 +1621,9 @@ export interface operations {
     OrdersController_list: {
         parameters: {
             query?: {
-                status?: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "picked_up" | "delivered" | "rejected" | "cancelled";
+                status?: "placed" | "accepted" | "preparing" | "ready" | "assigned" | "rider_accepted" | "picked_up" | "out_for_delivery" | "delivered" | "rejected" | "cancelled";
                 /** @description Any of these statuses. Comma-separated or repeated. */
-                statuses?: ("placed" | "accepted" | "preparing" | "ready" | "assigned" | "picked_up" | "delivered" | "rejected" | "cancelled")[];
+                statuses?: ("placed" | "accepted" | "preparing" | "ready" | "assigned" | "rider_accepted" | "picked_up" | "out_for_delivery" | "delivered" | "rejected" | "cancelled")[];
                 paymentStatus?: "cod_pending" | "payment_pending" | "paid" | "failed" | "refunded" | "cod_collected";
                 /** @description Order number (prefix), customer name, or phone digits. */
                 search?: string;
@@ -1181,6 +1646,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderDto"][];
+                };
+            };
+        };
+    };
+    DeliveryController_area: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryAreaDto"];
                 };
             };
         };
@@ -1412,6 +1896,280 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RiderAvailabilityDto"][];
+                };
+            };
+        };
+    };
+    OrdersController_createTrackingLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A new link, valid 24 h. The raw token is only ever in this answer: the server stores a hash. Share it with the customer. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingLinkDto"];
+                };
+            };
+        };
+    };
+    OrdersController_revokeTrackingLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Security invalidation: every link of this order stops working at once and open tracking pages are closed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingRevokeResultDto"];
+                };
+            };
+        };
+    };
+    OrdersController_reviewState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Whether this order can be / has been reviewed (and the review). Same visibility as GET /orders/:id. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewStateDto"];
+                };
+            };
+        };
+    };
+    OrdersController_submitReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitReviewDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+            /** @description `not_delivered` or `already_reviewed` (one review per order). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+        };
+    };
+    TrackingController_snapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingSnapshotDto"];
+                };
+            };
+            /** @description code `invalid`: unknown or malformed link. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+            /** @description code `expired` (24 h passed), `revoked` (switched off) or `cancelled` (order cancelled). */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+        };
+    };
+    TrackingController_reviewToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A separate review credential. Works after the tracking link has expired. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewTokenDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+            /** @description `not_delivered` or `already_reviewed`. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+            /** @description `revoked`, `cancelled` or `review_closed`. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+        };
+    };
+    ReviewTokenController_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewTokenStateDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+        };
+    };
+    ReviewTokenController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewToken: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitReviewDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+            /** @description `not_delivered` or `already_reviewed` (one review per order). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
+                };
+            };
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackingErrorDto"];
                 };
             };
         };

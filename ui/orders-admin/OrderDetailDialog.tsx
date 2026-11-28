@@ -5,6 +5,7 @@ import { Notice } from '../common/Notice';
 import { SelectField } from '../common/SelectField';
 import { StatusBadge, type StatusTone } from '../common/StatusBadge';
 import { TextField } from '../common/TextField';
+import { TrackingSharePanel, type TrackingSharePanelProps } from '../tracking/TrackingSharePanel';
 import s from './orders-admin.module.css';
 
 export type DetailAction = { label: string; variant: 'primary' | 'secondary' | 'danger' | 'ghost'; onClick: () => void };
@@ -19,6 +20,10 @@ export type OrderDetailDialogProps = {
   log: { id: string; text: string }[];
   errorMessage?: string;
   isBusy: boolean;
+  /** Delivery orders that are not cancelled: the customer tracking link (WhatsApp / SMS / copy). */
+  trackingShare?: TrackingSharePanelProps;
+  /** Delivered delivery order: what the customer rated it. */
+  review?: { title: string; text: string; starsText: string; starsAria: string; comment?: string };
   actions: DetailAction[];
   reason: { value: string; onChange: (v: string) => void; hint: string };
   assign?: { label: string; riderOptions: { value: string; label: string }[]; value: string; onChange: (v: string) => void; onSubmit: () => void };
@@ -59,6 +64,17 @@ export function OrderDetailDialog(p: OrderDetailDialogProps) {
         ) : null}
         <div className={s.btns}>{p.actions.map((a) => <Button key={a.label} label={a.label} variant={a.variant} onClick={a.onClick} isDisabled={p.isBusy} />)}</div>
       </section>
+
+      {p.review ? (
+        <section className={s.section} aria-label={p.review.title}>
+          <h3 className={s.h2}>{p.review.title}</h3>
+          {p.review.starsText ? <span role="img" aria-label={p.review.starsAria} style={{ fontSize: '1.5rem', color: '#E0A100', letterSpacing: '.1em' }}>{p.review.starsText}</span> : null}
+          {p.review.text ? <p style={{ margin: 0 }}>{p.review.text}</p> : null}
+          {p.review.comment ? <div className={s.note} style={{ fontWeight: 400, fontStyle: 'italic', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>“{p.review.comment}”</div> : null}
+        </section>
+      ) : null}
+
+      {p.trackingShare ? <TrackingSharePanel {...p.trackingShare} /> : null}
 
       <section className={s.section} aria-label="Override">
         <h3 className={s.h2}>{p.override.heading}</h3>

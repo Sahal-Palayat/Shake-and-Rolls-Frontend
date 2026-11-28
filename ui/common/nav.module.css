@@ -1,0 +1,19 @@
+/* top navigation pills + bottom tab bar. The tab bar shows under 900px, the pills at 900px and up. */
+.pills { display:none; gap:.25rem; }
+.pill { position:relative; min-height:44px; display:inline-flex; align-items:center; padding:0 1.125rem; border-radius:999px; color:var(--ink); text-decoration:none; font-weight:700; font-size:.9375rem; transition:background-color .15s; }
+.pill:hover { background:var(--orange-soft); }
+.pillActive, .pillActive:hover { background:transparent; }
+.pillBg { position:absolute; inset:0; border-radius:999px; background:var(--orange); box-shadow:0 3px 0 #D94A00; }
+.pillLabel { position:relative; z-index:1; }
+
+.tabBar { position:fixed; left:0; right:0; bottom:0; z-index:45; background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(16px); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+.tabInner { display:flex; gap:.25rem; max-width:34rem; margin:0 auto; padding:.5rem .75rem; }
+.tab { position:relative; flex:1 1 0; min-height:48px; min-width:44px; display:flex; align-items:center; justify-content:center; padding:0 .5rem; border-radius:999px; color:var(--ink); text-decoration:none; font-weight:700; font-size:.9375rem; text-align:center; -webkit-tap-highlight-color:transparent; }
+.tabBg { position:absolute; inset:0; border-radius:999px; background:var(--orange); box-shadow:0 3px 0 #D94A00; }
+.tabLabel { position:relative; z-index:1; }
+
+@media (min-width:56.25rem) {
+  .pills { display:flex; }
+  .tabBar { display:none; }
+}
+.tabActive { color:var(--ink); }

@@ -1,0 +1,22 @@
+.picker { display:flex; flex-direction:column; gap:1rem; min-width:0; }
+.searchWrap { position:relative; display:flex; flex-direction:column; gap:.5rem; }
+.label { font-weight:700; font-size:.9375rem; color:var(--ink); }
+.input { min-height:var(--tap-min); padding:.625rem 1rem; border:2px solid var(--line); border-radius:var(--r-input); background:var(--surface); color:var(--ink); font:inherit; font-size:var(--fs-callout); width:100%; transition:border-color .15s; }
+.input:hover { border-color:var(--line-strong); }
+.input:focus { border-color:var(--orange); outline:3px solid var(--orange-ink); outline-offset:3px; }
+.input:disabled { background:var(--cream); color:var(--muted); cursor:not-allowed; }
+.list { position:absolute; z-index:5; top:100%; left:0; right:0; margin:.5rem 0 0; padding:.5rem; list-style:none; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-input); box-shadow:var(--shadow-m); max-height:16rem; overflow-y:auto; }
+.option { display:flex; flex-direction:column; padding:.625rem .75rem; border-radius:8px; cursor:pointer; min-height:var(--tap-min); justify-content:center; }
+.option:hover, .optionActive { background:var(--orange-soft); }
+.optMain { font-weight:700; }
+.optSub { color:var(--muted); font-size:.875rem; }
+.locateRow { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem; }
+.mapBox { position:relative; border:2px solid var(--line); border-radius:var(--r-input); overflow:hidden; background:var(--cream); }
+.map { width:100%; height:18rem; }
+@media (min-width:36rem) { .map { height:22rem; } }
+.mapHint { position:absolute; left:.5rem; right:.5rem; bottom:.5rem; margin:0; padding:.5rem .75rem; border-radius:8px; background:color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter:blur(16px); font-size:.875rem; color:var(--muted); pointer-events:none; text-align:center; }
+.picked { display:flex; flex-direction:column; gap:.125rem; padding:.75rem 1rem; background:var(--cream); border-radius:var(--r-input); }
+.pickedTitle { font-weight:700; color:var(--muted); font-size:.875rem; }
+.pickedAddr { font-weight:700; }
+.hint { margin:0; font-size:.875rem; color:var(--muted); }
+.error { margin:0; font-size:.875rem; font-weight:700; color:var(--danger-ink); }
